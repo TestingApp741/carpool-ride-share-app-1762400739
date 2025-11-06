@@ -1,0 +1,365 @@
+<header>
+  <h1>Carpool App Frontend Smoke Test</h1>
+</header>
+<main>
+  <section aria-labelledby="api-status-label" id="api-status-section">
+    <h2 id="api-status-label">API Connectivity</h2>
+    <button id="check-api-btn" type="button" aria-describedby="api-status-msg">Check API Status</button>
+    <p id="api-status-msg" role="status" aria-live="polite" aria-atomic="true">Press the button to test API connectivity.</p>
+  </section>
+
+  <section aria-labelledby="user-flow-label" id="user-flow-section">
+    <h2 id="user-flow-label">Basic User Interaction</h2>
+    <form id="login-form" aria-describedby="login-feedback" novalidate>
+      <fieldset>
+        <legend>Simulated Login</legend>
+        <label for="username-input">Username</label>
+        <input type="text" id="username-input" name="username" autocomplete="username" required minlength="3" maxlength="30" aria-required="true" />
+        <label for="password-input">Password</label>
+        <input type="password" id="password-input" name="password" autocomplete="current-password" required minlength="6" maxlength="50" aria-required="true" />
+        <button type="submit" id="login-submit-btn">Login</button>
+      </fieldset>
+      <p id="login-feedback" role="alert" aria-live="assertive" aria-atomic="true"></p>
+    </form>
+  </section>
+
+  <section aria-labelledby="ride-search-label" id="ride-search-section">
+    <h2 id="ride-search-label">Ride Search Simulation</h2>
+    <form id="ride-search-form" aria-describedby="ride-search-feedback" novalidate>
+      <fieldset>
+        <legend>Search for Rides</legend>
+        <label for="origin-input">Origin</label>
+        <input type="text" id="origin-input" name="origin" placeholder="Enter origin" required aria-required="true" />
+        <label for="destination-input">Destination</label>
+        <input type="text" id="destination-input" name="destination" placeholder="Enter destination" required aria-required="true" />
+        <label for="date-input">Date</label>
+        <input type="date" id="date-input" name="date" required aria-required="true" />
+        <button type="submit" id="ride-search-submit-btn">Search</button>
+      </fieldset>
+      <p id="ride-search-feedback" role="alert" aria-live="polite" aria-atomic="true"></p>
+    </form>
+    <ul id="ride-results" aria-live="polite" aria-atomic="true" aria-relevant="additions"></ul>
+  </section>
+</main>
+
+<style>
+  :root {
+    --color-primary: #0078d4;
+    --color-primary-dark: #005a9e;
+    --color-error: #d93025;
+    --color-success: #188038;
+    --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+      Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    --spacing: 1rem;
+    --border-radius: 4px;
+  }
+
+  body {
+    font-family: var(--font-family);
+    margin: 0;
+    padding: var(--spacing);
+    background-color: #f9f9f9;
+    color: #222;
+    line-height: 1.5;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    margin: 0;
+    color: var(--color-primary-dark);
+  }
+
+  main {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #fff;
+    padding: var(--spacing);
+    border-radius: var(--border-radius);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+  }
+
+  section {
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    margin-bottom: var(--spacing);
+    border-bottom: 2px solid var(--color-primary);
+    padding-bottom: 0.25rem;
+  }
+
+  button {
+    background-color: var(--color-primary);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+  }
+
+  button:hover,
+  button:focus {
+    background-color: var(--color-primary-dark);
+    outline: none;
+  }
+
+  button:disabled,
+  button[aria-disabled="true"] {
+    background-color: #a0a0a0;
+    cursor: not-allowed;
+  }
+
+  form fieldset {
+    border: 1px solid #ccc;
+    padding: var(--spacing);
+    border-radius: var(--border-radius);
+  }
+
+  form legend {
+    font-weight: 600;
+    padding: 0 0.5rem;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="date"] {
+    width: 100%;
+    padding: 0.4rem 0.5rem;
+    margin-bottom: var(--spacing);
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    box-sizing: border-box;
+  }
+
+  input[type="text"]:focus,
+  input[type="password"]:focus,
+  input[type="date"]:focus {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 3px var(--color-primary);
+  }
+
+  #api-status-msg {
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+
+  #api-status-msg.success {
+    color: var(--color-success);
+  }
+
+  #api-status-msg.error {
+    color: var(--color-error);
+  }
+
+  #login-feedback,
+  #ride-search-feedback {
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+
+  #login-feedback.success,
+  #ride-search-feedback.success {
+    color: var(--color-success);
+  }
+
+  #login-feedback.error,
+  #ride-search-feedback.error {
+    color: var(--color-error);
+  }
+
+  #ride-results {
+    margin-top: var(--spacing);
+    list-style: none;
+    padding-left: 0;
+    border-top: 1px solid #ddd;
+  }
+
+  #ride-results li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #eee;
+  }
+</style>
+
+<script>
+  (() => {
+    const apiStatusBtn = document.getElementById('check-api-btn');
+    const apiStatusMsg = document.getElementById('api-status-msg');
+
+    const loginForm = document.getElementById('login-form');
+    const loginFeedback = document.getElementById('login-feedback');
+
+    const rideSearchForm = document.getElementById('ride-search-form');
+    const rideSearchFeedback = document.getElementById('ride-search-feedback');
+    const rideResultsList = document.getElementById('ride-results');
+
+    // Utility: sanitize text for insertion
+    function sanitize(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // API Connectivity Check
+    apiStatusBtn.addEventListener('click', async () => {
+      apiStatusBtn.disabled = true;
+      apiStatusMsg.textContent = 'Checking API status...';
+      apiStatusMsg.className = '';
+      try {
+        // Assuming backend exposes /api/health or similar endpoint
+        const response = await fetch('/api/health', { method: 'GET', cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        if (data.status && data.status.toLowerCase() === 'ok') {
+          apiStatusMsg.textContent = 'API is reachable and healthy.';
+          apiStatusMsg.className = 'success';
+        } else {
+          apiStatusMsg.textContent = 'API responded but status is not OK.';
+          apiStatusMsg.className = 'error';
+        }
+      } catch (error) {
+        apiStatusMsg.textContent = `API connectivity failed: ${error.message}`;
+        apiStatusMsg.className = 'error';
+      } finally {
+        apiStatusBtn.disabled = false;
+      }
+    });
+
+    // Simulated Login Handler
+    loginForm.addEventListener('submit', event => {
+      event.preventDefault();
+      loginFeedback.textContent = '';
+      loginFeedback.className = '';
+
+      const username = loginForm.username.value.trim();
+      const password = loginForm.password.value;
+
+      // Basic validation
+      if (username.length < 3) {
+        loginFeedback.textContent = 'Username must be at least 3 characters.';
+        loginFeedback.className = 'error';
+        loginForm.username.focus();
+        return;
+      }
+      if (password.length < 6) {
+        loginFeedback.textContent = 'Password must be at least 6 characters.';
+        loginFeedback.className = 'error';
+        loginForm.password.focus();
+        return;
+      }
+
+      // Simulate async login call
+      loginFeedback.textContent = 'Logging in...';
+      loginFeedback.className = '';
+      loginForm.querySelector('button[type="submit"]').disabled = true;
+
+      setTimeout(() => {
+        // For smoke test, accept any credentials
+        loginFeedback.textContent = `Login successful. Welcome, ${sanitize(username)}!`;
+        loginFeedback.className = 'success';
+        loginForm.querySelector('button[type="submit"]').disabled = false;
+        loginForm.reset();
+      }, 1000);
+    });
+
+    // Ride Search Simulation Handler
+    rideSearchForm.addEventListener('submit', event => {
+      event.preventDefault();
+      rideSearchFeedback.textContent = '';
+      rideSearchFeedback.className = '';
+      rideResultsList.innerHTML = '';
+
+      const origin = rideSearchForm.origin.value.trim();
+      const destination = rideSearchForm.destination.value.trim();
+      const date = rideSearchForm.date.value;
+
+      if (!origin) {
+        rideSearchFeedback.textContent = 'Origin is required.';
+        rideSearchFeedback.className = 'error';
+        rideSearchForm.origin.focus();
+        return;
+      }
+      if (!destination) {
+        rideSearchFeedback.textContent = 'Destination is required.';
+        rideSearchFeedback.className = 'error';
+        rideSearchForm.destination.focus();
+        return;
+      }
+      if (!date) {
+        rideSearchFeedback.textContent = 'Date is required.';
+        rideSearchFeedback.className = 'error';
+        rideSearchForm.date.focus();
+        return;
+      }
+
+      rideSearchFeedback.textContent = 'Searching for rides...';
+      rideSearchFeedback.className = '';
+      rideSearchForm.querySelector('button[type="submit"]').disabled = true;
+
+      // Simulate API call to search rides
+      setTimeout(() => {
+        // For smoke test, generate dummy rides
+        const dummyRides = [
+          {
+            driver: 'Alice',
+            origin,
+            destination,
+            date,
+            time: '08:00 AM',
+            price: '$10',
+            seatsAvailable: 3,
+          },
+          {
+            driver: 'Bob',
+            origin,
+            destination,
+            date,
+            time: '12:30 PM',
+            price: '$12',
+            seatsAvailable: 2,
+          },
+          {
+            driver: 'Charlie',
+            origin,
+            destination,
+            date,
+            time: '05:45 PM',
+            price: '$15',
+            seatsAvailable: 1,
+          },
+        ];
+
+        if (dummyRides.length === 0) {
+          rideSearchFeedback.textContent = 'No rides found.';
+          rideSearchFeedback.className = 'error';
+        } else {
+          rideSearchFeedback.textContent = `${dummyRides.length} ride(s) found.`;
+          rideSearchFeedback.className = 'success';
+          dummyRides.forEach(ride => {
+            const li = document.createElement('li');
+            li.innerHTML = `<strong>Driver:</strong> ${sanitize(ride.driver)} | <strong>Time:</strong> ${sanitize(ride.time)} | <strong>Price:</strong> ${sanitize(ride.price)} | <strong>Seats:</strong> ${ride.seatsAvailable}`;
+            rideResultsList.appendChild(li);
+          });
+        }
+        rideSearchForm.querySelector('button[type="submit"]').disabled = false;
+      }, 1200);
+    });
+  })();
+</script>
